@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "itemstacker",
+	"version": "${version}",
+	"name": "ItemStacker",
+	"description": "Adds a QoL system that merges identical blocks and items into stacks and displays total counts.",
+	"license": "LGPL-3.0-only",
+	"icon": "assets/itemstacker/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.zimao.itemstacker.ItemStacker"
+		],
+		"client": [
+			"com.zimao.itemstacker.client.ItemStackerClient"
+		]
+	},
+	"mixins": [
+		"itemstacker.mixins.json",
+		{
+			"config": "itemstacker.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

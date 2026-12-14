@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "com.zimao.itemstacker.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"EntityDiscardMixin",
+		"ItemAccess",
+		"ItemEntityMixin",
+		"HopperMixin",
+		"MobMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

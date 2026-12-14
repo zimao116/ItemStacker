@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "com.zimao.itemstacker.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"EntityRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
