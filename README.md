@@ -31,12 +31,12 @@ With JDK 25 installed, run the command for your platform from the project root.
 | Windows (PowerShell) | `.\gradlew.bat build --no-configuration-cache` |
 | Linux / macOS | `sh ./gradlew build --no-configuration-cache` |
 
-The built JAR is in `build/libs/`. [Technical notes and tests](https://github.com/zimao116/ItemStacker/blob/main/docs/technical-notes.md)
+The built JAR is in `build/libs/`. [Technical notes and tests](docs/technical-notes.md)
 
 ## Feedback
 
-[Report a bug or suggest a feature](https://github.com/zimao116/ItemStacker/issues) · [Changelog](https://github.com/zimao116/ItemStacker/blob/main/CHANGELOG.md)
+[Report a bug or suggest a feature](https://github.com/zimao116/ItemStacker/issues) · [Changelog](docs/CHANGELOG.md)
 
 ## License
 
-ItemStacker is licensed under the [GNU LGPL v3.0 only](LICENSE). See [COPYING](legal/COPYING) and [NOTICE](NOTICE) for details.
+ItemStacker is licensed under the [GNU LGPL v3.0 only](LICENSE). See [COPYING](docs/legal/COPYING) and [NOTICE](docs/legal/NOTICE) for details.

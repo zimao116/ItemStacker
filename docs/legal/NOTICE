@@ -4,7 +4,7 @@ SPDX-License-Identifier: LGPL-3.0-only
 
 You may redistribute and modify ItemStacker under the GNU Lesser General
 Public License, version 3 only, as published by the Free Software Foundation.
-See LICENSE for the LGPL and legal/COPYING for the incorporated GNU GPL
+See LICENSE for the LGPL and docs/legal/COPYING for the incorporated GNU GPL
 version 3. In JARs, both files are in META-INF/licenses/itemstacker/.
 
 ItemStacker is distributed in the hope that it will be useful, but WITHOUT

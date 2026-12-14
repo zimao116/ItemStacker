@@ -114,8 +114,8 @@ The second pickup should clear the pile on the next tick.
 ## License
 
 ItemStacker is licensed under the **GNU Lesser General Public License v3.0 only**
-(`LGPL-3.0-only`). See [LICENSE](../LICENSE) for the LGPL, [COPYING](../legal/COPYING)
-for the incorporated GPL v3 terms and [NOTICE](../NOTICE) for attribution and warranty information.
+(`LGPL-3.0-only`). See [LICENSE](../LICENSE) for the LGPL, [COPYING](legal/COPYING)
+for the incorporated GPL v3 terms and [NOTICE](legal/NOTICE) for attribution and warranty information.
 
 When publishing a build, offer the matching `-source.zip` alongside the mod JAR
 at no extra charge. Both files are created in `build/libs/`. The ZIP contains

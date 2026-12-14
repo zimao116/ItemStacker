@@ -43,7 +43,7 @@ java {
 tasks.withType(Jar).configureEach {
 	archiveBaseName.set("mc${project.minecraft_version}")
 	archiveVersion.set("${project.version}-fabric")
-	from(['LICENSE', 'legal/COPYING', 'NOTICE']) {
+	from(['LICENSE', 'docs/legal/COPYING', 'docs/legal/NOTICE']) {
 		into 'META-INF/licenses/itemstacker'
 	}
 }
@@ -53,8 +53,8 @@ def sourceArchive = tasks.register('sourceArchive', Zip) {
 	archiveFileName.set("mc${project.minecraft_version}-${project.version}-fabric-source.zip")
 	destinationDirectory.set(layout.buildDirectory.dir('libs'))
 	from('src') { into 'src' }
-	from('legal/COPYING') { into 'legal' }
-	from('LICENSE', 'NOTICE', 'README.md', 'build.gradle', 'settings.gradle', 'gradle.properties', 'gradlew.bat')
+	from('docs') { into 'docs' }
+	from('LICENSE', 'README.md', 'build.gradle', 'settings.gradle', 'gradle.properties', 'gradlew.bat')
 	from('gradlew') { filePermissions { unix('rwxr-xr-x') } }
 	from('gradle') {
 		include 'gradle-daemon-jvm.properties', 'wrapper/gradle-wrapper.jar', 'wrapper/gradle-wrapper.properties'
