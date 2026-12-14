@@ -39,4 +39,4 @@ The built JAR is in `build/libs/`. [Technical notes and tests](https://github.co
 
 ## License
 
-ItemStacker is licensed under the [GNU LGPL v3.0 only](LICENSE). See [COPYING](COPYING) and [NOTICE](NOTICE) for details.
+ItemStacker is licensed under the [GNU LGPL v3.0 only](LICENSE). See [COPYING](legal/COPYING) and [NOTICE](NOTICE) for details.
