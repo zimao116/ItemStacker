@@ -31,28 +31,28 @@ You pick up at most one regular stack per pile each tick. With enough inventory 
 
 ### Compiling
 
-1. Clone the repository and open the project directory.
+1. Clone the repository and navigate into the cloned repository.
 
    ```sh
    git clone https://github.com/zimao116/ItemStacker.git
    cd ItemStacker
    ```
 
-2. Run the Gradle wrapper for your platform.
+2. From the project directory, build ItemStacker using the Gradle wrapper included in the repository.
 
-   **Windows (PowerShell)**
+   - Windows (PowerShell)
 
-   ```powershell
-   .\gradlew.bat build --no-configuration-cache
-   ```
+     ```powershell
+     .\gradlew.bat build --no-configuration-cache
+     ```
 
-   **Linux / macOS**
+   - Linux/macOS
 
-   ```sh
-   sh ./gradlew build --no-configuration-cache
-   ```
+     ```sh
+     sh ./gradlew build --no-configuration-cache
+     ```
 
-3. Open `build/libs/` and copy the JAR ending in `-fabric.jar` to your `mods` folder.
+3. The first build may take a few minutes while Gradle downloads the dependencies. Once the build finishes, you can find the compiled mod in `build/libs/`. Use the JAR ending in `-fabric.jar`.
 
 ## Reporting issues
 
@@ -70,4 +70,4 @@ Yes. Two matching drops can merge even if a wall separates them. See the [techni
 
 ## License
 
-ItemStacker is licensed under the [GNU LGPL v3.0 only](LICENSE). See [COPYING](docs/legal/COPYING) and [NOTICE](docs/legal/NOTICE) for details.
+ItemStacker is licensed under GNU LGPLv3, a free and open-source license. For more information, please see the [license file](https://github.com/zimao116/ItemStacker/blob/main/LICENSE).
