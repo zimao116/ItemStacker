@@ -1,41 +1,72 @@
 # ItemStacker
 
-![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-43853D?style=flat-square)
-![Fabric](https://img.shields.io/badge/loader-Fabric-0078D4?style=flat-square)
 ![Java 25](https://img.shields.io/badge/Java-25-9554A0?style=flat-square)
 [![LGPL-3.0-only](https://img.shields.io/badge/license-LGPL--3.0--only-E76F22?style=flat-square)](LICENSE)
+![Fabric](https://img.shields.io/badge/loader-Fabric-0078D4?style=flat-square)
+![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-43853D?style=flat-square)
 [![Download on Modrinth](https://img.shields.io/badge/Download-Modrinth-1BD96A?style=flat-square&logo=modrinth&logoColor=white)](https://modrinth.com/mod/itemstacker)
 
-ItemStacker merges nearby drops of the same item into one pile to reduce lag.
-
-## How it works
-
-Drop two stacks of oak logs within eight blocks of each other and you'll see **▶ x128 Oak Log** above the newer drop. Pick them up and you'll get two stacks of 64, one per tick.
-
-- The newest drop sets the pile's position, pickup delay, and despawn timer.
-- Items with different names or enchantments stay separate.
-- Shulker boxes and bundles can stack when their contents and order match.
-
-## Installation
+ItemStacker merges matching dropped items into piles to reduce lag. [Changelog](docs/CHANGELOG.md)
 
 [Download ItemStacker](https://modrinth.com/mod/itemstacker) and [Fabric API](https://modrinth.com/mod/fabric-api) for Minecraft 26.3. Place both JARs in your `mods` folder and launch with Fabric Loader 0.20.1 or newer.
 
-> **Alpha** · Back up your world before testing. Collect all piles before removing ItemStacker or you may lose items.
+> **Alpha** · Back up your world before testing. Pick up all piles before removing ItemStacker to avoid losing items.
+
+## Item merging
+
+Drop two stacks of 64 oak logs within eight blocks of each other and you'll see **▶ x128 Oak Log** above the newer drop. The pile keeps that drop's pickup delay and despawn timer.
+
+The search extends eight blocks in every direction, including up and down. Items with different names or enchantments stay separate. Shulker boxes and bundles must also match in contents and order.
+
+## Item pickup
+
+You pick up at most one regular stack per pile each tick. With enough inventory space, the 128 logs take two ticks to collect. Swords come one at a time. Anything that doesn't fit stays on the ground.
 
 ## Building from source
 
-With JDK 25 installed, run the command for your platform from the project root.
+### Prerequisites
 
-| Platform | Command |
-| --- | --- |
-| Windows (PowerShell) | `.\gradlew.bat build --no-configuration-cache` |
-| Linux / macOS | `sh ./gradlew build --no-configuration-cache` |
+- Java Development Kit (JDK) 25
+- Git
 
-The built JAR is in `build/libs/`. [Technical notes and tests](docs/technical-notes.md)
+### Compiling
 
-## Feedback
+1. Clone the repository and open the project directory.
 
-[Report a bug or suggest a feature](https://github.com/zimao116/ItemStacker/issues) · [Changelog](docs/CHANGELOG.md)
+   ```sh
+   git clone https://github.com/zimao116/ItemStacker.git
+   cd ItemStacker
+   ```
+
+2. Run the Gradle wrapper for your platform.
+
+   **Windows (PowerShell)**
+
+   ```powershell
+   .\gradlew.bat build --no-configuration-cache
+   ```
+
+   **Linux / macOS**
+
+   ```sh
+   sh ./gradlew build --no-configuration-cache
+   ```
+
+3. Open `build/libs/` and copy the JAR ending in `-fabric.jar` to your `mods` folder.
+
+## Reporting issues
+
+[Open an issue](https://github.com/zimao116/ItemStacker/issues) to report a bug or suggest a feature. For bugs, include your Minecraft and ItemStacker versions, what you did, and what happened.
+
+### FAQ
+
+**Why can't I pick up a pile while more items are dropping?**
+
+Each new drop that joins the pile can restart the pickup delay. Try pausing the flow of items for a moment.
+
+**Can items merge through walls?**
+
+Yes. Two matching drops can merge even if a wall separates them. See the [technical notes](docs/technical-notes.md) for details.
 
 ## License
 
