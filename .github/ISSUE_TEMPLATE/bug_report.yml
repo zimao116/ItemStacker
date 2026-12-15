@@ -1,0 +1,48 @@
+name: Bug Report
+description: For reporting bugs and other defects
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: What happened, and what did you expect instead?
+      placeholder: I dropped two stacks of 64 oak logs. The label showed 128, but I only picked up 64 with an empty inventory.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction Steps
+      description: How can we reproduce the problem? If it only happened once, tell us what you were doing.
+      placeholder: |
+        1. Drop two stacks of oak logs next to each other.
+        2. Save and reopen the world.
+        3. Pick up the pile and check the inventory.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Minecraft and ItemStacker Versions
+      placeholder: Minecraft 26.3, ItemStacker 0.1.0-alpha.4
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where did this happen?
+      options:
+        - Singleplayer
+        - Multiplayer
+        - Both
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Logs, Screenshots or Crash Report
+      description: |
+        Attach any relevant screenshots, `logs/latest.log` or crash report. If you use other mods, list them here.
+        Issues are public. Remove personal information and private server addresses before uploading.

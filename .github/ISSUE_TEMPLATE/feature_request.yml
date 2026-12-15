@@ -1,0 +1,12 @@
+name: Feature Request
+description: For requesting new features or improvements
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Request Description
+      description: What would you like to change or add? Tell us when it would be useful.
+      placeholder: I'd like to hide item labels while taking screenshots without changing how items merge.
+    validations:
+      required: true
