@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
@@ -88,34 +90,56 @@ publishing {
 	}
 }
 
-// Run the packaged mod on an isolated Minecraft test level, outside the user's saves.
+// Run integration tests against the packaged mod, never loose production classes.
 sourceSets {
-	pileCheck {
-		compileClasspath += sourceSets.main.output + configurations.compileClasspath
+	testSupport {
+		compileClasspath += configurations.compileClasspath
+	}
+	gametest {
+		compileClasspath += sourceSets.testSupport.output + sourceSets.main.output + configurations.compileClasspath
+	}
+	benchmark {
+		compileClasspath += sourceSets.testSupport.output + sourceSets.main.output + configurations.compileClasspath
 	}
 }
 
-tasks.register('checkPiles', JavaExec) {
-	group = 'verification'
-	description = 'Test dropped item merging and pickup on a local GameTestServer.'
-	classpath = files(sourceSets.pileCheck.output.classesDirs, tasks.named('jar'), configurations.runtimeClasspath)
-	mainClass = 'checks.PileRunner'
-	workingDir = rootProject.layout.buildDirectory.dir('pile-check').get().asFile
-	doFirst { workingDir.mkdirs() }
-	systemProperty 'fabric.development', 'true'
-	maxHeapSize = '1500m'
+def configureServer = { JavaExec task, SourceSet suite, String runner, String directory, modJar ->
+	task.group = 'verification'
+	task.classpath = files(sourceSets.testSupport.output, suite.output, modJar, configurations.runtimeClasspath)
+	task.mainClass = 'com.zimao.itemstacker.testsupport.FabricTestLauncher'
+	task.args runner
+	task.workingDir = rootProject.layout.buildDirectory.dir(directory).get().asFile
+	task.doFirst { task.workingDir.mkdirs() }
+	task.systemProperty 'fabric.development', 'true'
+	task.maxHeapSize = '1500m'
+	task.timeout = Duration.ofMinutes(5)
 }
 
-tasks.register('benchmarkPiles', JavaExec) {
+def gameTest = tasks.register('gameTest', JavaExec) { task ->
+	description = 'Verify ItemStacker on a local GameTestServer. Use -PgameTestSuite=pickup for one suite.'
+	configureServer(task, sourceSets.gametest, 'com.zimao.itemstacker.gametest.TestRunner', 'pile-check', tasks.named('jar'))
+	systemProperty 'itemstacker.suite', providers.gradleProperty('gameTestSuite').getOrElse('all')
+	def report = rootProject.layout.buildDirectory.file('test-results/gameTest/TEST-ItemStacker.xml')
+	outputs.file(report)
+	outputs.upToDateWhen { false }
+	systemProperty 'itemstacker.report', report.get().asFile.absolutePath
+}
+
+tasks.named('test') {
+	dependsOn gameTest
+}
+
+tasks.register('checkPiles') {
 	group = 'verification'
-	description = 'Measure item bursts on an isolated GameTestServer and verify every pile.'
-	def modJar = providers.gradleProperty('pileBenchmarkJar').map { rootProject.file(it) }
-	classpath = files(sourceSets.pileCheck.output.classesDirs, modJar.isPresent() ? modJar : tasks.named('jar'), configurations.runtimeClasspath)
-	mainClass = 'checks.PileRunner'
-	workingDir = rootProject.layout.buildDirectory.dir('pile-benchmark').get().asFile
-	doFirst { workingDir.mkdirs() }
-	systemProperty 'fabric.development', 'true'
-	systemProperty 'itemstacker.benchmark', 'true'
+	description = 'Run gameTest (compatibility alias).'
+	dependsOn gameTest
+}
+
+tasks.register('benchmarkPiles', JavaExec) { task ->
+	description = 'Measure item bursts on a separate GameTestServer and verify every pile.'
+	def overrideJar = providers.gradleProperty('pileBenchmarkJar').map { rootProject.file(it) }
+	configureServer(task, sourceSets.benchmark, 'com.zimao.itemstacker.benchmark.PerformanceBenchmark',
+			'pile-benchmark', overrideJar.isPresent() ? overrideJar : tasks.named('jar'))
 	systemProperty 'itemstacker.ticksOnly', providers.gradleProperty('ticksOnly').getOrElse('false')
-	maxHeapSize = '1500m'
+	mustRunAfter gameTest
 }

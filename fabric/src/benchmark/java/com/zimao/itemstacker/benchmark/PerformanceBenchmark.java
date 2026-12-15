@@ -1,8 +1,9 @@
-package checks;
+package com.zimao.itemstacker.benchmark;
 
 import com.sun.management.ThreadMXBean;
 import com.zimao.itemstacker.stacking.MergeManager;
 import com.zimao.itemstacker.stacking.Pile;
+import com.zimao.itemstacker.testsupport.TestServer;
 import java.io.PrintWriter;
 import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
@@ -21,11 +22,28 @@ import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.phys.AABB;
 
-final class PileBenchmark {
-	private static final ThreadMXBean METRICS = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+public final class PerformanceBenchmark {
+	private static final ThreadMXBean METRICS = metrics();
 	private enum Case { SAME, UNIQUE, CONTAINERS }
 
-	static void run(ServerLevel level) throws Exception {
+	private PerformanceBenchmark() {}
+
+	private static ThreadMXBean metrics() {
+		if (!(ManagementFactory.getThreadMXBean() instanceof ThreadMXBean bean)
+				|| !bean.isThreadAllocatedMemorySupported() || !bean.isCurrentThreadCpuTimeSupported()) {
+			throw new IllegalStateException("Benchmark requires per-thread CPU and allocation counters");
+		}
+		if (!bean.isThreadAllocatedMemoryEnabled()) bean.setThreadAllocatedMemoryEnabled(true);
+		if (!bean.isThreadCpuTimeEnabled()) bean.setThreadCpuTimeEnabled(true);
+		return bean;
+	}
+
+	public static void run() throws Exception {
+		TestServer.run(PerformanceBenchmark::measureAll);
+		System.out.println("ItemStacker benchmark passed");
+	}
+
+	private static void measureAll(ServerLevel level) throws Exception {
 		if (Boolean.getBoolean("itemstacker.ticksOnly")) {
 			measureTicks(level);
 			return;
@@ -44,7 +62,6 @@ final class PileBenchmark {
 			if (out.checkError()) throw new AssertionError("CSV write failed");
 		}
 		measureTicks(level);
-		System.out.println("ItemStacker benchmark passed");
 	}
 
 	private static ItemStack sample(Case mode, int index) {

@@ -90,7 +90,9 @@ callbacks, or bypass normal removal need separate tests.
 - `ItemStackerCommon` handles item loading and exposes the active `platform/PileStorage`.
   The Fabric entry point registers events and installs `FabricPileStorage` for persistence
   and sync. Client mixins load through the client-only entry in `fabric.mod.json`.
-  Fabric integration checks live in `fabric/src/pileCheck`.
+- `fabric/src/gametest` contains server integration tests. `fabric/src/benchmark` measures
+  performance separately. Both use the Fabric launcher and Minecraft server setup in
+  `fabric/src/testSupport`. These sources ship in the source ZIP only.
 - The loader compiles both modules together. Only the Fabric JAR goes in the mods folder.
   Keep the shared main and client directories separate when adding another loader.
   Implement `PileStorage` once per loader and install it before registering callbacks.
@@ -102,9 +104,11 @@ callbacks, or bypass normal removal need separate tests.
 Use JDK 25. In PowerShell, run these commands from the project directory.
 
 - `.\gradlew.bat runClient` launches the development client.
-- `.\gradlew.bat checkPiles` runs server checks in an isolated world under `build/pile-check/`.
-  The failure tests deliberately throw exceptions in inventory and drop callbacks.
-  Check for the final `ItemStacker checks passed` message and a successful build.
+- `.\gradlew gameTest` runs all six suites against the packaged JAR. The existing
+  `checkPiles` command still works. Gradle also runs the tests during `test`, `check`
+  and `build`. To build a local JAR without running the server, use `.\gradlew assemble`.
+- `.\gradlew gameTest -PgameTestSuite=pickup` runs just the pickup suite.
+  Omit the property for a full build. A misspelled suite fails the task.
 - `.\gradlew.bat benchmarkPiles` measures bursts of 100,
   1,000, 5,000 and 10,000 individual drops. The isolated test world and CSV
   results live under `build/pile-benchmark/`. The task checks counts, contents
@@ -119,6 +123,26 @@ Use JDK 25. In PowerShell, run these commands from the project directory.
   to test a compatible older ItemStacker JAR.
 - `.\gradlew.bat build` creates the release in `build/libs/`.
   Install the JAR without the `-sources` suffix.
+
+### Integration tests
+
+| Suite | Coverage |
+| --- | --- |
+| `merge` | Range, item names, movement, indexed searches and transfers |
+| `pickup` | Stack limits, equipment, pickup sounds and inventory failures |
+| `containers` | Shulker boxes, bundles, destruction and old saves |
+| `safety` | Slot replacement, nested collection, removal and mob pickup |
+| `timers` | Pickup delay, despawn, automation and legacy timer migration |
+| `transfers` | Damage, external collectors, hopper failures and interrupted spills |
+
+Each invocation runs a fresh Minecraft GameTestServer in a separate JVM. A successful
+run removes its own temporary world. Failed worlds remain in `build/pile-check/saves/`.
+Failure scenarios intentionally throw inventory and entity callback exceptions.
+Look for `ItemStacker checks passed` and a successful Gradle exit. The JUnit XML report
+at `build/test-results/gameTest/TEST-ItemStacker.xml` lists each named assertion.
+The runner stops at the first failure to avoid testing against invalid world state.
+
+### Manual client check
 
 To test, drop two full stacks of oak logs within eight blocks. Look for one
 label with a yellow arrow, bold red x128 and a gray item name at the newer

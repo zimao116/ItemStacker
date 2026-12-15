@@ -23,6 +23,13 @@ jobs:
         run: chmod +x ./gradlew
       - name: build
         run: ./gradlew build
+      - name: save game test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: GameTest-results
+          path: build/test-results/gameTest/*.xml
+          if-no-files-found: warn
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:

@@ -56,6 +56,8 @@ The [common](common) module contains the shared game logic. The [fabric](fabric)
 
 3. The first build may take a few minutes while Gradle downloads the dependencies. Once the build finishes, you can find the compiled mod in `build/libs/`. Use the JAR ending in `-fabric.jar`.
 
+The build runs the [server integration tests](docs/technical-notes.md#integration-tests) automatically.
+
 ## Reporting issues
 
 [Open an issue](https://github.com/zimao116/ItemStacker/issues) to report a bug or suggest a feature. For bugs, include your Minecraft and ItemStacker versions, what you did, and what happened.
