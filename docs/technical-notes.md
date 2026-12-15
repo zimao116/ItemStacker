@@ -83,6 +83,20 @@ from the pile. This assumes that the inventory reports its contents accurately.
 Mods that hide or immediately forward items, mutate other slots during
 callbacks, or bypass normal removal need separate tests.
 
+## Project layout
+
+- `common/src/main` contains merging, pickup, container handling, mixins and shared assets.
+  `common/src/client` contains the label renderer mixin. Keep loader imports out of both.
+- `ItemStackerCommon` handles item loading and exposes the active `platform/PileStorage`.
+  The Fabric entry point registers events and installs `FabricPileStorage` for persistence
+  and sync. Client mixins load through the client-only entry in `fabric.mod.json`.
+  Fabric integration checks live in `fabric/src/pileCheck`.
+- The loader compiles both modules together. Only the Fabric JAR goes in the mods folder.
+  Keep the shared main and client directories separate when adding another loader.
+  Implement `PileStorage` once per loader and install it before registering callbacks.
+  Sync the extra count to clients, persist the template and last pickup on the server,
+  and keep the four existing Fabric attachment IDs and codecs compatible with old saves.
+
 ## Development
 
 Use JDK 25. In PowerShell, run these commands from the project directory.
@@ -91,7 +105,7 @@ Use JDK 25. In PowerShell, run these commands from the project directory.
 - `.\gradlew.bat checkPiles` runs server checks in an isolated world under `build/pile-check/`.
   The failure tests deliberately throw exceptions in inventory and drop callbacks.
   Check for the final `ItemStacker checks passed` message and a successful build.
-- `.\gradlew.bat benchmarkPiles --no-configuration-cache` measures bursts of 100,
+- `.\gradlew.bat benchmarkPiles` measures bursts of 100,
   1,000, 5,000 and 10,000 individual drops. The isolated test world and CSV
   results live under `build/pile-benchmark/`. The task checks counts, contents
   and surviving entities for identical logs, uniquely named logs and 100 types
@@ -103,7 +117,7 @@ Use JDK 25. In PowerShell, run these commands from the project directory.
   and does not measure peak memory usage. Use `-PticksOnly=true` to run the
   paced test separately, or `"-PpileBenchmarkJar=build/libs/<file>.jar"`
   to test a compatible older ItemStacker JAR.
-- `.\gradlew.bat build --no-configuration-cache` creates the release in `build/libs/`.
+- `.\gradlew.bat build` creates the release in `build/libs/`.
   Install the JAR without the `-sources` suffix.
 
 To test, drop two full stacks of oak logs within eight blocks. Look for one
@@ -120,8 +134,8 @@ for the incorporated GPL v3 terms and [NOTICE](legal/NOTICE) for attribution and
 When publishing a build, offer the matching `-source.zip` alongside the mod JAR
 at no extra charge. Both files are created in `build/libs/`. The ZIP contains
 the sources, resources, tests and Gradle build scripts. Extract it and run
-`./gradlew build --no-configuration-cache` or
-`.\gradlew.bat build --no-configuration-cache` with JDK 25 to rebuild the mod.
-On a fresh checkout, disabling the configuration cache lets Loom include
-the client-only entries in the JAR manifest on the first build.
+`./gradlew build` or
+`.\gradlew.bat build` with JDK 25 to rebuild the mod.
+The project disables the configuration cache so Loom includes the client-only
+entries in the JAR manifest on the first build.
 The Gradle wrapper and other third-party materials retain their own licenses.

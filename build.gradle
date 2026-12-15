@@ -1,107 +1,31 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
-	id 'maven-publish'
+	id 'base'
 }
 
-loom {
-	splitEnvironmentSourceSets()
-
-	mods {
-		"itemstacker" {
-			sourceSet sourceSets.main
-			sourceSet sourceSets.client
-		}
-	}
-}
-
-dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-}
-
-processResources {
-	def version = project.version
-	inputs.property "version", version
-
-	filesMatching("fabric.mod.json") {
-		expand "version": version
-	}
-}
-
-tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
-}
-
-java {
-	withSourcesJar()
-
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
-}
-
-tasks.withType(Jar).configureEach {
-	archiveBaseName.set("mc${project.minecraft_version}")
-	archiveVersion.set("${project.version}-fabric")
-	from(['LICENSE', 'docs/legal/COPYING', 'docs/legal/NOTICE']) {
-		into 'META-INF/licenses/itemstacker'
-	}
-}
-
-// Include the build scripts and resources needed to rebuild the matching mod.
-def sourceArchive = tasks.register('sourceArchive', Zip) {
-	archiveFileName.set("mc${project.minecraft_version}-${project.version}-fabric-source.zip")
+// Keep the distribution and CI artifacts in build/libs at the repository root.
+tasks.register('sourceArchive', Zip) {
+	archiveFileName.set("mc${minecraft_version}-${version}-fabric-source.zip")
 	destinationDirectory.set(layout.buildDirectory.dir('libs'))
-	from('src') { into 'src' }
-	from('docs') { into 'docs' }
-	from('LICENSE', 'README.md', 'build.gradle', 'settings.gradle', 'gradle.properties', 'gradlew.bat')
+	from(rootDir) {
+		include 'common/src/**', 'common/build.gradle', 'fabric/src/**', 'fabric/build.gradle'
+		include 'docs/**', 'LICENSE', 'README.md', 'build.gradle', 'settings.gradle', 'gradle.properties', 'gradlew.bat'
+		include 'gradle/gradle-daemon-jvm.properties', 'gradle/wrapper/gradle-wrapper.jar', 'gradle/wrapper/gradle-wrapper.properties'
+	}
 	from('gradlew') { filePermissions { unix('rwxr-xr-x') } }
-	from('gradle') {
-		include 'gradle-daemon-jvm.properties', 'wrapper/gradle-wrapper.jar', 'wrapper/gradle-wrapper.properties'
-		into 'gradle'
+}
+
+// Older IDE run configurations use absolute task paths at the root.
+['runClient', 'runServer'].each { taskName ->
+	tasks.register(taskName) {
+		group = 'fabric'
+		dependsOn ":fabric:${taskName}"
 	}
 }
 
-tasks.named('assemble') {
-	dependsOn sourceArchive
+assemble {
+	dependsOn ':fabric:assemble'
 }
 
-publishing {
-	publications {
-		create("mavenJava", MavenPublication) {
-			from components.java
-		}
-	}
-}
-
-// Run the packaged mod on an isolated Minecraft test level, outside the user's saves.
-sourceSets {
-	pileCheck {
-		compileClasspath += sourceSets.main.output + configurations.compileClasspath
-	}
-}
-
-tasks.register('checkPiles', JavaExec) {
-	group = 'verification'
-	description = 'Test dropped item merging and pickup on a local GameTestServer.'
-	classpath = files(sourceSets.pileCheck.output.classesDirs, tasks.named('jar'), configurations.runtimeClasspath)
-	mainClass = 'checks.PileRunner'
-	workingDir = layout.buildDirectory.dir('pile-check').get().asFile
-	doFirst { workingDir.mkdirs() }
-	systemProperty 'fabric.development', 'true'
-	maxHeapSize = '1500m'
-}
-
-tasks.register('benchmarkPiles', JavaExec) {
-	group = 'verification'
-	description = 'Measure item bursts on an isolated GameTestServer and verify every pile.'
-	def modJar = providers.gradleProperty('pileBenchmarkJar').map { file(it) }
-	classpath = files(sourceSets.pileCheck.output.classesDirs, modJar.isPresent() ? modJar : tasks.named('jar'), configurations.runtimeClasspath)
-	mainClass = 'checks.PileRunner'
-	workingDir = layout.buildDirectory.dir('pile-benchmark').get().asFile
-	doFirst { workingDir.mkdirs() }
-	systemProperty 'fabric.development', 'true'
-	systemProperty 'itemstacker.benchmark', 'true'
-	systemProperty 'itemstacker.ticksOnly', providers.gradleProperty('ticksOnly').getOrElse('false')
-	maxHeapSize = '1500m'
+check {
+	dependsOn ':common:check', ':fabric:check'
 }

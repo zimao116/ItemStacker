@@ -1,0 +1,27 @@
+plugins {
+	id 'base'
+}
+
+// Each loader compiles the shared sources against its own Minecraft toolchain.
+// Publish directories, not a second mod JAR. Keep client code isolated.
+['main', 'client'].each { side ->
+	['java', 'resources'].each { kind ->
+		configurations.consumable("${side}${kind.capitalize()}") {
+			outgoing.artifact(file("src/${side}/${kind}")) { type = 'directory' }
+		}
+	}
+}
+
+def sharedJava = fileTree('src') { include '**/*.java' }
+tasks.register('checkLoaderImports') {
+	inputs.files(sharedJava)
+	doLast {
+		sharedJava.each { source ->
+			if (source.getText('UTF-8') =~ /\bnet\.(fabricmc|neoforged|minecraftforge)\./) {
+				throw new GradleException("Move loader-specific code out of common: $source")
+			}
+		}
+	}
+}
+
+check.dependsOn 'checkLoaderImports'

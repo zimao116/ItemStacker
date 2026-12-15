@@ -1,6 +1,6 @@
 package com.zimao.itemstacker.stacking;
 
-import com.zimao.itemstacker.ItemStacker;
+import com.zimao.itemstacker.ItemStackerCommon;
 import com.zimao.itemstacker.mixin.ItemAccess;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -44,7 +44,7 @@ public final class ContainerDrops {
 				Pile.setCount(drop, 0);
 				rolledBack = drop.isRemoved();
 			}
-			ItemStacker.LOGGER.error("Drop callback failed for {}. Registered: {}, retracted: {}",
+			ItemStackerCommon.LOGGER.error("Drop callback failed for {}. Registered: {}, retracted: {}",
 					drop.getUUID(), registered, rolledBack, failure);
 			return registered && !rolledBack;
 		} finally {
@@ -97,7 +97,7 @@ public final class ContainerDrops {
 					var drop = new ItemEntity(level, source.getX(), source.getY(), source.getZ(), slot.copyWithCount(units));
 					Pile.setCount(drop, units * count);
 					if (!spawn(level, drop)) {
-						source.setAttached(ItemStacker.TEMPLATE, remainingContainer(stack, slots));
+						ItemStackerCommon.storage().setTemplate(source, remainingContainer(stack, slots));
 						Pile.commit(source, count);
 						((ItemAccess) source).itemstacker$setHealth(1);
 						return true;

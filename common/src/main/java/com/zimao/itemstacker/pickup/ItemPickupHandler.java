@@ -1,6 +1,6 @@
 package com.zimao.itemstacker.pickup;
 
-import com.zimao.itemstacker.ItemStacker;
+import com.zimao.itemstacker.ItemStackerCommon;
 import com.zimao.itemstacker.mixin.ItemAccess;
 import com.zimao.itemstacker.stacking.Pile;
 import java.util.UUID;
@@ -20,7 +20,7 @@ public final class ItemPickupHandler {
 
 	// Use world time so all players share the same interval regardless of entity tick order.
 	public static long activePickupTick(ItemEntity item, long tick) {
-		long last = item.getAttachedOrElse(ItemStacker.LAST_PICKUP, Long.MIN_VALUE);
+		long last = ItemStackerCommon.storage().lastPickup(item);
 		return last <= tick && last > tick - PICKUP_INTERVAL_TICKS ? last : Long.MIN_VALUE;
 	}
 
@@ -38,7 +38,7 @@ public final class ItemPickupHandler {
 		if (moved == 0) return;
 
 		// ItemEntity.tick may run between two player touches in the same world tick.
-		if (item.isAlive()) item.setAttached(ItemStacker.LAST_PICKUP, tick);
+		if (item.isAlive()) ItemStackerCommon.storage().setLastPickup(item, tick);
 
 		// Player.take also sends the flying-item particle and shrinks the client stack.
 		// Send only the vanilla pickup sound. Regular menu and entity sync carry the counts.

@@ -1,27 +1,17 @@
-package com.zimao.itemstacker;
+package com.zimao.itemstacker.platform;
 
 import com.mojang.serialization.Codec;
-import com.zimao.itemstacker.stacking.ContainerDrops;
-import com.zimao.itemstacker.stacking.MergeManager;
-import com.zimao.itemstacker.stacking.Pile;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-public final class ItemStacker implements ModInitializer {
-	public static final Logger LOGGER = LoggerFactory.getLogger("itemstacker");
+public final class FabricPileStorage implements PileStorage {
 	public static final AttachmentType<Integer> EXTRA = AttachmentRegistry.create(
 			Identifier.fromNamespaceAndPath("itemstacker", "extra"),
 			builder -> builder.persistent(Codec.intRange(1, Integer.MAX_VALUE))
@@ -37,16 +27,43 @@ public final class ItemStacker implements ModInitializer {
 			Identifier.fromNamespaceAndPath("itemstacker", "pickup_delays"), Codec.unboundedMap(Codec.STRING, Codec.INT).listOf());
 
 	@Override
-	public void onInitialize() {
-		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof ItemEntity item) {
-				ContainerDrops.onLoaded(item);
-				if (item.hasAttached(LEGACY_DELAYS)) item.removeAttached(LEGACY_DELAYS);
-				Pile.reconcile(item);
-				MergeManager.queue(level, item);
-			}
-		});
-		ServerTickEvents.END_LEVEL_TICK.register(MergeManager::flush);
-		ServerLevelEvents.UNLOAD.register((server, level) -> MergeManager.clear(level));
+	public void migrateOnLoad(ItemEntity item) {
+		if (item.hasAttached(LEGACY_DELAYS)) item.removeAttached(LEGACY_DELAYS);
+	}
+
+	@Override
+	public int extra(ItemEntity item) {
+		return item.getAttachedOrElse(EXTRA, 0);
+	}
+
+	@Override
+	public void setExtra(ItemEntity item, int count) {
+		item.setAttached(EXTRA, count);
+	}
+
+	@Override
+	public ItemStack template(ItemEntity item) {
+		return item.getAttached(TEMPLATE);
+	}
+
+	@Override
+	public void setTemplate(ItemEntity item, ItemStack stack) {
+		item.setAttached(TEMPLATE, stack);
+	}
+
+	@Override
+	public void clearReserve(ItemEntity item) {
+		if (item.hasAttached(EXTRA)) item.removeAttached(EXTRA);
+		if (item.hasAttached(TEMPLATE)) item.removeAttached(TEMPLATE);
+	}
+
+	@Override
+	public long lastPickup(ItemEntity item) {
+		return item.getAttachedOrElse(LAST_PICKUP, Long.MIN_VALUE);
+	}
+
+	@Override
+	public void setLastPickup(ItemEntity item, long tick) {
+		item.setAttached(LAST_PICKUP, tick);
 	}
 }

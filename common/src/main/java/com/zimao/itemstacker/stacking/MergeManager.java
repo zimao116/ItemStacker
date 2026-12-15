@@ -1,6 +1,6 @@
 package com.zimao.itemstacker.stacking;
 
-import com.zimao.itemstacker.ItemStacker;
+import com.zimao.itemstacker.ItemStackerCommon;
 import com.zimao.itemstacker.mixin.ItemAccess;
 import com.zimao.itemstacker.pickup.ItemPickupHandler;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -185,7 +185,7 @@ public final class MergeManager {
 			try {
 				Pile.commit(anchor, total);
 				// Carry the original pickup time so merging neither skips nor restarts the interval.
-				if (lastPickup > anchorPickup) anchor.setAttached(ItemStacker.LAST_PICKUP, lastPickup);
+				if (lastPickup > anchorPickup) ItemStackerCommon.storage().setLastPickup(anchor, lastPickup);
 				for (ItemEntity source : reserved) {
 					if (!anchor.isAlive()) break;
 					if (source.isAlive()) Pile.commit(source, 0);

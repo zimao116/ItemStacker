@@ -24,6 +24,8 @@ You pick up at most one regular stack per pile each tick. With enough inventory 
 
 ## Building from source
 
+The [common](common) module contains the shared game logic. The [fabric](fabric) module builds it into a single Fabric mod.
+
 ### Prerequisites
 
 - Java Development Kit (JDK) 25
@@ -43,13 +45,13 @@ You pick up at most one regular stack per pile each tick. With enough inventory 
    - Windows (PowerShell)
 
      ```powershell
-     .\gradlew.bat build --no-configuration-cache
+     .\gradlew build
      ```
 
    - Linux/macOS
 
      ```sh
-     sh ./gradlew build --no-configuration-cache
+     sh ./gradlew build
      ```
 
 3. The first build may take a few minutes while Gradle downloads the dependencies. Once the build finishes, you can find the compiled mod in `build/libs/`. Use the JAR ending in `-fabric.jar`.

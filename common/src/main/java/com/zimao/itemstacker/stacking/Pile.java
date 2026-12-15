@@ -1,6 +1,8 @@
 package com.zimao.itemstacker.stacking;
 
-import com.zimao.itemstacker.ItemStacker;
+import static com.zimao.itemstacker.ItemStackerCommon.storage;
+
+import com.zimao.itemstacker.ItemStackerCommon;
 import com.zimao.itemstacker.mixin.ItemAccess;
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -45,7 +47,7 @@ public final class Pile {
 	}
 
 	public static int extra(ItemEntity item) {
-		return item.getAttachedOrElse(ItemStacker.EXTRA, 0);
+		return storage().extra(item);
 	}
 
 	public static int count(ItemEntity item) {
@@ -58,12 +60,12 @@ public final class Pile {
 	public static void reconcile(ItemEntity item) {
 		if (!item.isAlive() || busy(item) || extra(item) == 0) return;
 		ItemStack visible = item.getItem();
-		ItemStack template = item.getAttached(ItemStacker.TEMPLATE);
+		ItemStack template = storage().template(item);
 		if (template != null && ItemStack.isSameItemSameComponents(visible, template)) return;
 		if (!begin(item)) return;
 		try {
 			if (template == null) {
-				if (!visible.isEmpty()) item.setAttached(ItemStacker.TEMPLATE, visible.copyWithCount(1));
+				if (!visible.isEmpty()) storage().setTemplate(item, visible.copyWithCount(1));
 			} else {
 				commit(item, count(item));
 			}
@@ -103,7 +105,8 @@ public final class Pile {
 	// Detach it even when the next batch has identical components and count.
 	public static boolean retainReserve(ItemEntity item) {
 		int reserve = extra(item);
-		ItemStack template = item.getAttachedOrElse(ItemStacker.TEMPLATE, item.getItem());
+		ItemStack template = storage().template(item);
+		if (template == null) template = item.getItem();
 		if (reserve <= 0 || template.isEmpty() || !begin(item)) return false;
 		try {
 			ItemStack next = template.copyWithCount(Math.min(reserve, template.getMaxStackSize()));
@@ -124,20 +127,20 @@ public final class Pile {
 			return;
 		}
 		ItemStack current = item.getItem();
-		ItemStack stack = item.getAttachedOrElse(ItemStacker.TEMPLATE, current);
+		ItemStack template = storage().template(item);
+		ItemStack stack = template != null ? template : current;
 		if (stack.isEmpty()) throw new IllegalStateException("Missing pile item");
 		int visible = Math.min(stack.getMaxStackSize(), total);
 		if (visible != current.getCount() || !ItemStack.isSameItemSameComponents(current, stack)) {
 			item.getEntityData().set(ItemAccess.itemstacker$data(), stack.copyWithCount(visible));
 		}
 		if (total > visible) {
-			if (!item.hasAttached(ItemStacker.TEMPLATE)) {
-				item.setAttached(ItemStacker.TEMPLATE, stack.copyWithCount(1));
+			if (storage().template(item) == null) {
+				storage().setTemplate(item, stack.copyWithCount(1));
 			}
-			item.setAttached(ItemStacker.EXTRA, total - visible);
+			storage().setExtra(item, total - visible);
 		} else {
-			if (item.hasAttached(ItemStacker.EXTRA)) item.removeAttached(ItemStacker.EXTRA);
-			if (item.hasAttached(ItemStacker.TEMPLATE)) item.removeAttached(ItemStacker.TEMPLATE);
+			storage().clearReserve(item);
 		}
 		if (count(item) != total) throw new IllegalStateException("Pile count changed during update");
 	}
@@ -163,7 +166,7 @@ public final class Pile {
 		} catch (RuntimeException failure) {
 			long inserted = matchingCount(receiver, key) - before;
 			if (inserted < 0 || inserted > offered) throw failure;
-			ItemStacker.LOGGER.error("Inventory callback failed. Confirmed {} of {} items inserted in {}",
+			ItemStackerCommon.LOGGER.error("Inventory callback failed. Confirmed {} of {} items inserted in {}",
 					inserted, offered, receiver.getClass().getName(), failure);
 			return offered - (int) inserted;
 		}

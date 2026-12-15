@@ -1,0 +1,121 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'maven-publish'
+}
+
+// Consume the same shared sources for development, tests and release builds.
+def shared = { String variant ->
+	def sourceDirs = configurations.create("shared${variant.capitalize()}") {
+		canBeConsumed = false
+	}
+	dependencies.add(sourceDirs.name, dependencies.project(path: ':common', configuration: variant))
+	sourceDirs
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"itemstacker" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+sourceSets {
+	main {
+		java.srcDir shared('mainJava')
+		resources.srcDir shared('mainResources')
+	}
+	client {
+		java.srcDir shared('clientJava')
+		resources.srcDir shared('clientResources')
+	}
+}
+
+// Preserve the existing development saves and run configurations.
+loom.runs.configureEach {
+	runDir '../run'
+	ideConfigGenerated true
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.withType(Jar).configureEach {
+	archiveBaseName.set("mc${project.minecraft_version}")
+	archiveVersion.set("${project.version}-fabric")
+	destinationDirectory.set(rootProject.layout.buildDirectory.dir('libs'))
+	from(rootProject.files('LICENSE', 'docs/legal/COPYING', 'docs/legal/NOTICE')) {
+		into 'META-INF/licenses/itemstacker'
+	}
+}
+
+assemble {
+	dependsOn ':sourceArchive'
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			artifactId = rootProject.name
+			from components.java
+		}
+	}
+}
+
+// Run the packaged mod on an isolated Minecraft test level, outside the user's saves.
+sourceSets {
+	pileCheck {
+		compileClasspath += sourceSets.main.output + configurations.compileClasspath
+	}
+}
+
+tasks.register('checkPiles', JavaExec) {
+	group = 'verification'
+	description = 'Test dropped item merging and pickup on a local GameTestServer.'
+	classpath = files(sourceSets.pileCheck.output.classesDirs, tasks.named('jar'), configurations.runtimeClasspath)
+	mainClass = 'checks.PileRunner'
+	workingDir = rootProject.layout.buildDirectory.dir('pile-check').get().asFile
+	doFirst { workingDir.mkdirs() }
+	systemProperty 'fabric.development', 'true'
+	maxHeapSize = '1500m'
+}
+
+tasks.register('benchmarkPiles', JavaExec) {
+	group = 'verification'
+	description = 'Measure item bursts on an isolated GameTestServer and verify every pile.'
+	def modJar = providers.gradleProperty('pileBenchmarkJar').map { rootProject.file(it) }
+	classpath = files(sourceSets.pileCheck.output.classesDirs, modJar.isPresent() ? modJar : tasks.named('jar'), configurations.runtimeClasspath)
+	mainClass = 'checks.PileRunner'
+	workingDir = rootProject.layout.buildDirectory.dir('pile-benchmark').get().asFile
+	doFirst { workingDir.mkdirs() }
+	systemProperty 'fabric.development', 'true'
+	systemProperty 'itemstacker.benchmark', 'true'
+	systemProperty 'itemstacker.ticksOnly', providers.gradleProperty('ticksOnly').getOrElse('false')
+	maxHeapSize = '1500m'
+}
