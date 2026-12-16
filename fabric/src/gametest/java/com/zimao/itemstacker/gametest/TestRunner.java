@@ -20,6 +20,7 @@ public final class TestRunner {
 		suites.put("safety", SafetyTests::run);
 		suites.put("timers", level -> new ItemTimerTests(level).run());
 		suites.put("transfers", level -> new TransferFailureTests(level).run());
+		suites.put("dense", DenseMergeTests::run);
 
 		String selected = System.getProperty("itemstacker.suite", "all");
 		try {

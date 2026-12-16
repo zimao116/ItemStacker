@@ -1,3 +1,17 @@
+# ItemStacker 0.1.0-alpha.5
+
+Minecraft Java 26.3 · Fabric
+
+## ภาษาไทย
+
+1. รวมไอเทมได้เร็วขึ้นเมื่อมีของหลายชนิดตกพร้อมกันจำนวนมาก
+2. ผู้เล่นและ Hopper ยังเก็บของจากกองอื่นได้ระหว่างที่ไอเทมกำลังรวมกัน
+
+## English
+
+1. Items merge faster when many different items drop at once.
+2. Players and hoppers can still collect items from other piles during a merge.
+
 # ItemStacker 0.1.0-alpha.4
 
 Minecraft Java 26.3 · Fabric

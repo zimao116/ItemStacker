@@ -22,8 +22,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
 public final class MergeManager {
-	private static final int RADIUS = 8;
-	private static final Comparator<ItemEntity> NEWEST = Comparator.comparingInt(ItemEntity::getAge)
+	static final int RADIUS = 8;
+	static final Comparator<ItemEntity> NEWEST = Comparator.comparingInt(ItemEntity::getAge)
 			.thenComparing(Comparator.comparingInt(ItemEntity::getId).reversed());
 	private static final Map<ServerLevel, Set<ItemEntity>> PENDING = new IdentityHashMap<>();
 
@@ -40,6 +40,11 @@ public final class MergeManager {
 	public static void flush(ServerLevel level) {
 		Set<ItemEntity> pending = PENDING.remove(level);
 		if (pending == null) return;
+		if (pending.size() >= DenseMerge.MIN_BATCH) {
+			DenseMerge.process(level, pending);
+			if (pending.isEmpty()) return;
+		}
+
 		ItemEntity[] drops = pending.toArray(ItemEntity[]::new);
 		Arrays.sort(drops, NEWEST);
 		Set<ItemEntity> anchors = new ObjectOpenHashSet<>(4);
@@ -123,20 +128,25 @@ public final class MergeManager {
 			}
 			return buckets;
 		}
-
-		private static int key(ItemEntity item) {
-			int hash = ItemStack.hashItemAndComponents(item.getItem());
-			hash = 31 * hash + Objects.hashCode(item.getCustomName());
-			return 31 * hash + Objects.hashCode(((ItemAccess) item).itemstacker$getTarget());
-		}
 	}
 
-	private static boolean eligible(ItemEntity item) {
+	static int key(ItemEntity item) {
+		int hash = ItemStack.hashItemAndComponents(item.getItem());
+		hash = 31 * hash + Objects.hashCode(item.getCustomName());
+		return 31 * hash + Objects.hashCode(((ItemAccess) item).itemstacker$getTarget());
+	}
+
+	static boolean eligible(ItemEntity item) {
 		return available(item) && !ContainerDrops.needsSeparateDrop(item.getItem());
 	}
 
 	private static boolean available(ItemEntity item) {
-		return item.isAlive() && !Pile.busy(item) && !item.getItem().isEmpty()
+		return !Pile.busy(item) && validLive(item);
+	}
+
+	// Also used to validate participants while a merge already holds their locks.
+	static boolean validLive(ItemEntity item) {
+		return item.isAlive() && !item.getItem().isEmpty()
 				&& !item.isPassenger() && !item.isVehicle()
 				&& item.getAge() != ItemAccess.itemstacker$infiniteLifetime()
 				&& ((ItemAccess) item).itemstacker$getDelay() != ItemAccess.itemstacker$infinitePickupDelay()
@@ -144,13 +154,19 @@ public final class MergeManager {
 	}
 
 	static boolean matches(ItemEntity center, ItemEntity other) {
-		// Entity bounding boxes can cross a block boundary. Check the actual block as well.
-		BlockPos a = center.blockPosition();
-		BlockPos b = other.blockPosition();
+		return !Pile.busy(other) && sameLive(center, other);
+	}
+
+	// Entity bounding boxes can cross a block boundary. Check the actual block as well.
+	static boolean inRange(BlockPos a, BlockPos b) {
 		return Math.abs(a.getX() - b.getX()) <= RADIUS && Math.abs(a.getY() - b.getY()) <= RADIUS
-				&& Math.abs(a.getZ() - b.getZ()) <= RADIUS
+				&& Math.abs(a.getZ() - b.getZ()) <= RADIUS;
+	}
+
+	static boolean sameLive(ItemEntity center, ItemEntity other) {
+		return inRange(center.blockPosition(), other.blockPosition())
 				// The center already passed the container check. Equal components imply equal contents.
-				&& ItemStack.isSameItemSameComponents(center.getItem(), other.getItem()) && available(other)
+				&& ItemStack.isSameItemSameComponents(center.getItem(), other.getItem()) && validLive(other)
 				&& Objects.equals(center.getCustomName(), other.getCustomName())
 				&& Objects.equals(((ItemAccess) center).itemstacker$getTarget(), ((ItemAccess) other).itemstacker$getTarget())
 				&& center.isInvisible() == other.isInvisible() && center.isInvulnerable() == other.isInvulnerable();

@@ -104,7 +104,7 @@ callbacks, or bypass normal removal need separate tests.
 Use JDK 25. In PowerShell, run these commands from the project directory.
 
 - `.\gradlew.bat runClient` launches the development client.
-- `.\gradlew gameTest` runs all six suites against the packaged JAR. The existing
+- `.\gradlew gameTest` runs all seven suites against the packaged JAR. The existing
   `checkPiles` command still works. Gradle also runs the tests during `test`, `check`
   and `build`. To build a local JAR without running the server, use `.\gradlew assemble`.
 - `.\gradlew gameTest -PgameTestSuite=pickup` runs just the pickup suite.
@@ -134,6 +134,7 @@ Use JDK 25. In PowerShell, run these commands from the project directory.
 | `safety` | Slot replacement, nested collection, removal and mob pickup |
 | `timers` | Pickup delay, despawn, automation and legacy timer migration |
 | `transfers` | Damage, external collectors, hopper failures and interrupted spills |
+| `dense` | Large bursts, stationary piles, concurrent hopper access and interrupted merges |
 
 Each invocation runs a fresh Minecraft GameTestServer in a separate JVM. A successful
 run removes its own temporary world. Failed worlds remain in `build/pile-check/saves/`.

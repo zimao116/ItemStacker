@@ -59,7 +59,8 @@ public final class FabricPileStorage implements PileStorage {
 
 	@Override
 	public long lastPickup(ItemEntity item) {
-		return item.getAttachedOrElse(LAST_PICKUP, Long.MIN_VALUE);
+		Long value = item.getAttached(LAST_PICKUP);
+		return value == null ? Long.MIN_VALUE : value;
 	}
 
 	@Override
